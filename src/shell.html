@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Lion King 1994 Remastered · The Pridelands</title>
+<meta property="og:title" content="Lion King 1994 Remastered">
+<meta property="og:image" content="https://thegreatlucy.github.io/lion-king-1994-remastered/images/summit.jpg">
+<meta name="description" content="Play The Pridelands in a desktop browser. Cross the canopy and face the hyena in this unofficial first-level fan remake.">
+<link rel="icon" href="src/checkpoint.svg">
+<style>
+@font-face{font-family:king;src:url(@cinzel@)}
+@font-face{font-family:dos;src:url(@press-start-2p@)}
+@font-face{font-family:level;src:url(@bangers@)}
+*{box-sizing:border-box}body{margin:0;background:black;color:ivory;user-select:none;overflow:hidden;font-family:king,serif}
+#screen{width:min(100vw,160vh);height:min(100vh,62.5vw);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);overflow:hidden;container-type:size;background:black center/cover}
+main,#cards,#screen>canvas,#vignette,#hud{position:absolute;inset:0;width:100%;height:100%}main{text-align:center}
+[hidden]{display:none!important}
+#vignette{background:radial-gradient(ellipse,transparent 48%,#10031744 82%,#08001099);pointer-events:none}
+#boot,#cards{background:black}#boot{font:1.7cqh/1.6 dos;display:flex;align-items:center;justify-content:center;flex-direction:column}
+#boot span{position:absolute;top:11%;color:#ffdc8e}#typed{position:absolute;top:63%}
+#skip{position:absolute;bottom:5%;right:4%;font:1.3cqh dos;opacity:.74}
+#brand{width:90%;height:32%;position:absolute;left:5%;top:3%;filter:drop-shadow(0 .6cqh .24cqh #180711aa)}
+button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+#actions{position:absolute;left:43%;top:57%;text-align:left;font:2.36cqh dos;letter-spacing:.12em}
+#actions button{position:relative;display:block;height:7.7cqh;text-shadow:0 .36cqh .1cqh #230e2c,0 0 .8cqh #000,0 0 1.6cqh #23091f;padding:.5cqh 1cqh}
+#actions .chosen{color:#fff4c0}
+.chosen svg{position:absolute;right:105%;top:0;width:11.8cqh;height:11.8cqh;top:-2.05cqh;filter:drop-shadow(0 2px 2px #230b01);animation:drift .4s steps(1,end) infinite}
+@keyframes drift{0.0%{transform:translateX(-4.55%)}8.333%{transform:translateX(-9.09%)}16.667%{transform:translateX(-18.18%)}25.0%{transform:translateX(-11.36%)}33.333%{transform:translateX(-9.09%)}41.667%{transform:translateX(0.0%)}50.0%{transform:translateX(6.82%)}58.333%{transform:translateX(11.36%)}66.667%{transform:translateX(18.18%)}75.0%{transform:translateX(15.91%)}83.333%{transform:translateX(11.36%)}91.667%{transform:translateX(4.55%)}}
+#credits{position:absolute;bottom:2.3%;width:100%;font:1.35cqh/1.46 dos;letter-spacing:.09em;text-shadow:0 1px 3px black,0 0 6px black;color:#fff6e3}
+#menu{background:linear-gradient(transparent 71%,#10071899)}
+#panel{background:#080414b8;backdrop-filter:blur(7px);display:grid;align-content:center;justify-items:center;gap:1.2cqh}
+h1{font:6cqh king;color:#ffdb84;margin:0 0 2cqh}
+#panel button{font:1.8cqh dos;padding:1.6cqh;margin:0;letter-spacing:.06em}
+#panel button.active{color:#ffcf55;text-shadow:0 0 15px #ff9933}
+#panel p{font:2.1cqh/1.9 system-ui;max-width:72%;margin:1cqh;color:#f0e9d9}
+#banner{position:absolute;width:100%;text-align:center;top:35%;font:10cqh level;color:#ffdc36;letter-spacing:.11em;transform:rotate(-2deg);-webkit-text-stroke:.12cqh #512802;text-shadow:.38cqh .5cqh #351828,0 .5cqh 1.3cqh #110b12ad;pointer-events:none}
+.meter{position:absolute;top:5.9%;width:9.35%;height:7.3%;filter:drop-shadow(0 2px 2px #100514)}#health{right:5.1%}#roar{left:5.1%}
+#lives{position:absolute;left:4%;bottom:3%;display:flex;align-items:center;font:8cqh king;color:#ffe294;text-shadow:1px 3px 1px #512308,0 2px 5px black}#face{height:16cqh;margin-right:.6cqh;filter:drop-shadow(0 3px 3px #260d04)}
+#pause{position:absolute;right:3%;bottom:4%;opacity:.75;font:2.4cqh dos;text-shadow:0 2px 3px black}
+</style>
+<div id=screen><canvas id=scene></canvas><div id=vignette></div>
+<main id=menu hidden>
+<svg id=brand viewBox="0 0 1100 255"><defs>
+<linearGradient id=metal x2="0" y2="1"><stop stop-color="#fff8ad"/><stop offset=".22" stop-color="#ffde64"/><stop offset=".5" stop-color="#df9123"/><stop offset=".58" stop-color="#ffe882"/><stop offset="1" stop-color="#a94b08"/></linearGradient>
+<g id=letters fill="url(#metal)" text-anchor="middle"><text x="550" y="51" font-size="55" letter-spacing="16">THE</text><path d="M158 68H942" stroke="#ffc853" stroke-width="5"/><text x="550" y="226" font-size="164" textLength="1050" lengthAdjust="spacingAndGlyphs"><tspan font-size="202">L</tspan>ION <tspan dx="19">KIN</tspan><tspan font-size="202">G</tspan></text></g>
+</defs><use href="#letters" stroke="#360f09" stroke-width="12" y="4"/><use href="#letters" stroke="#180907" stroke-width="7"/><use href="#letters" stroke="#ffe393" stroke-width="1"/></svg>
+<div id=actions><button>START</button><button>OPTIONS</button></div>
+<div id=credits>© 1994 VIRGIN INTERACTIVE<br>ENTERTAINMENT (EUROPE) LTD.<br>© 1994 THE WALT DISNEY COMPANY<br>PC VERSION – EAST POINT SOFTWARE</div>
+</main>
+<div id=hud hidden><svg class=meter id=roar></svg><svg class=meter id=health></svg><div id=lives><img id=face><span></span></div><div id=banner>THE PRIDELANDS</div><button id=pause aria-label=Pause>Ⅱ</button></div>
+<main id=panel hidden></main>
+<div id=cards hidden>CARDS_HERE</div>
+<main id=boot><span>DISNEY'S THE LION KING</span><div>PLEASE ENTER THE FIRST<br>WORD ON PAGE 4 LINE 6</div><div id=typed>?</div></main>
+<button id=skip>SKIP INTRO  ›</button></div>
+<script>SCRIPT_HERE</script></html>

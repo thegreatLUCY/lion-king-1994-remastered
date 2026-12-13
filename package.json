@@ -1,0 +1,16 @@
+{
+  "name": "lion-king-1994-remastered",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "cd src && node build.mjs",
+    "test": "cd src && node bounds.mjs && node sim.mjs"
+  },
+  "dependencies": {
+    "@fontsource/bangers": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  }
+}
