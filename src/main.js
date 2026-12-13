@@ -249,8 +249,8 @@ function animate(dt){
   if(e.stun&&!e.flight)e.o.position.y=e.y+e.art.scale.y
   e.shadow(e.o.position.x,e.o.position.y,e.id,e.type===2?.42:.66,!e.dead)
  }
- hyena.visible=boss.state!=='done'
- if(hyena.visible&&Math.abs(cy-boss.y)<10)beast(boss,clock,dt)
+ hyena.visible=boss.state!=='done'&&Math.abs(cy-boss.y)<10
+ if(hyena.visible)beast(boss,clock,dt)
  beastShade(boss.x,boss.y,41,1.15,boss.state!=='watch'&&boss.state!=='done')
  markers.forEach((o,i)=>{o.visible=checkpoint<=i;o.position.y=flags[i][1]/36+.046*sin(clock*3)})
  let floor=p.land
