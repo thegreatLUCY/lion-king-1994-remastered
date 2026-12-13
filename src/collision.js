@@ -26,8 +26,8 @@ export function landing(p,old){
  for(let i=0;i<platforms.length;i++){
   let [l,r,y]=platforms[i]
   if(p.fall&&i&&!solid(i)&&i!==50&&i!==41)continue
-  const inset=.21*size
-  if(p.x>=l-inset&&p.x<=r+.21*size&&old>=y-.0001&&p.y<=y&&(best<0||y>platforms[best][2]))best=i
+  const inset=(p.w< -1?.33:.21)*size
+  if(p.x>=l-inset&&p.x<=r+inset&&old>=y-.0001&&p.y<=y&&(best<0||y>platforms[best][2]))best=i
  }
  if(best>=0){p.land=best;p.y=platforms[best][2];p.w=0}
 }
@@ -51,7 +51,7 @@ export function grab(p,d){
  for(let id=1;id<platforms.length;id++){
   let [l,r,y]=platforms[id],x=p.face>0?l:r,gap=(x-p.x)*p.face,reach=y-p.y
   if(solid(id)&&p.face<0)continue
-  if(gap<-.36||gap>(d?1.36:1.14)*size||reach<.52||reach>2.26*size)continue
+  if(gap<-.21||gap>(d?1.36:1.14)*size||reach<.5||reach>2.26*size)continue
   if(p.w>0&&reach<=p.w*p.w/71+.025)continue
   const target=x-p.face*gripOffset
   if(target<west||(id<50&&(target>east(y)+.001||target+1.45*size*p.face>east(y))))continue
@@ -65,12 +65,19 @@ export function grab(p,d){
  p.hold=hold;p.y=hold.y-gripDepth+hold.dy
  p.v=p.w=p.coyote=0
 }
+// World-space contact spans. Ignore decorative tails and the leading
+// edge of the sprite, but include the extended forepaws on descent.
+export function bodySpan(p){
+ const face=p.face||1,center=p.x+.065*face*size
+ return [center-.58*size,center+.58*size]
+}
 export function impact(p,e,old){
- const dx=(e.o.position.x-p.x)*p.face
- const [width,height]=[[.62,.65],[.72,.76],[.435,.44]][e.type]
- const toes=.55*size,body=(p.roll?.52:.59)*size
- const stomp=p.w<0&&old>=e.y+height-.09&&p.y<=e.y+height&&Math.abs(dx-.07)<width+toes
- if(stomp)return 2
- if(p.y>=e.y+height||p.y+((p.duck||p.roll)?.78:1.44)*size<=e.y+.08)return 0
- return Math.abs(dx-.08)<width+body?1:0
+ const x=e.o.position.x
+ const [width,height,offset]=[[.56,.65,.105],[.69,.76,0],[.39,.44,0]][e.type]
+ const center=x+offset*(e.o.rotation?.y? -1:1)
+ const top=e.y+height
+ if(p.w<0&&old>=top-.06&&p.y<=top&&Math.abs(center-p.x-.085*p.face)<width+.64*size)return 2
+ if(p.y>=top||p.y+((p.duck||p.roll)?.78:1.44)*size<=e.y+.08)return 0
+ const [left,right]=bodySpan(p)
+ return left<center+width&&right>center-width?1:0
 }

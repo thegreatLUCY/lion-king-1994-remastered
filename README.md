@@ -4,7 +4,7 @@
 
 **[Play The Pridelands ↗](https://thegreatlucy.github.io/lion-king-1994-remastered/)**　 ·　 Desktop keyboard　 ·　 WebGL 2　 ·　 Single player
 
-Leap across the eastern rocks, catch the lip with your front paws, and climb through the acacia canopy. Look for two gold lion emblems on the way up. They save your progress for the next life.
+Leap across the eastern rocks, catch the lip with your front paws, and climb through the acacia canopy. Look for two gold lion emblems on the way up. Touch each emblem to save your progress for the next life. A blue outline marks activation. Jump to reach the first one.
 
 This unofficial fan project covers the first level through the hyena fight. The bonus round and subsequent levels are outside this pilot.
 
@@ -51,4 +51,4 @@ Open [localhost on port 8080](http://localhost:8080/). The tests check collision
 
 ## Credits
 
-An independent tribute to the 1994 game by Westwood Studios and Virgin Interactive. The Lion King belongs to Disney. This project is unaffiliated with the original creators. Music and voice excerpts come from the DOS gameplay recording. Third-party notices for Three.js and the typefaces are in [licenses](licenses/).
+An independent tribute to the 1994 game by Westwood Studios and Virgin Interactive. The Lion King belongs to Disney. This project is unaffiliated with the original creators. The cub call is synthesized. Music and intro voice excerpts come from the DOS gameplay recording. Third-party notices for Three.js and the typefaces are in [licenses](licenses/).

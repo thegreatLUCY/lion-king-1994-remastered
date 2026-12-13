@@ -38,11 +38,15 @@ export function fight(b,p,dt,hurt,burst){
  const dx=p.x-b.x,h=p.y-b.y
  if(b.state==='pant'){
   // Sweep the descending paws through the whole shoulder/back region.
-  if(p.w<0&&h<=1.32&&h-p.w*dt>=.22&&Math.abs(dx-.14*b.dir)<1.71){
+  if(p.w<0&&h<=1.44&&h-p.w*dt>=1.31&&Math.abs(dx-.05*b.dir)<1.52){
    enter(b,++b.hits===2?'defeat':'hit')
    p.w=12.6;p.land=-1;p.coyote=0;burst(b.x,b.y+.86)
   }
   return
  }
- if(Math.abs(dx-.16*b.dir)<1.23&&h>-.93&&h<1.56)hurt(dx<0?-1:1)
+ const along=dx*b.dir
+ const bound=b.state==='leap'?Math.sin(Math.PI*b.u):0
+ const torso=along> -1.41&&along<1.29&&h>-.98+.55*bound&&h<1.76
+ const muzzle=along>=1.29&&along<2.15&&h>.04-.49*bound&&h<1.83
+ if(torso||muzzle)hurt(dx<0?-1:1)
 }

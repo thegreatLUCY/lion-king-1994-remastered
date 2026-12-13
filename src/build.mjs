@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import {build} from 'esbuild'
 const data=(file,type)=>'data:'+type+';base64,'+fs.readFileSync(file).toString('base64')
 const assets={}
-for(let name of ['checkpoint.svg','summit.png','kopje.png','wildcub.png','wildlife.png','wildintro.png','outcrop.png','stone.png','vista.png','sunrise.png','voice.mp3','theme.mp3','trail.mp3']){
+for(let name of ['saved.svg','roar.mp3','checkpoint.svg','summit.png','kopje.png','wildcub.png','wildlife.png','wildintro.png','outcrop.png','stone.png','vista.png','sunrise.png','voice.mp3','theme.mp3','trail.mp3']){
  const [id,ext]=name.split('.')
  assets[id]="src/"+name
 }

@@ -74,7 +74,7 @@ function buildWorld(){
  const gold=maps.checkpoint
  gold.colorSpace=T.SRGBColorSpace
  for(let [px,h] of flags){
-  const badge=new T.Mesh(new T.PlaneGeometry(1.07,.877),new T.MeshBasicMaterial({map:gold,transparent:true,depthTest:false,depthWrite:false}))
+  const badge=new T.Mesh(new T.PlaneGeometry(1.52,1.41),new T.MeshBasicMaterial({map:gold,transparent:true,depthTest:false,depthWrite:false}))
   badge.position.set(X(px),h/36,.2);badge.renderOrder=10;world.add(badge)
   markers.push(badge)
  }
@@ -88,7 +88,15 @@ function buildWorld(){
 }
 let boss,checkpoint=0,p,keys={},jump=0,call=false,clock=0,cx,cy,lives=3,hp=5,difficulty=1,sound=true,selection=0,context,loading=true
 const shadow=contact(world)
-let pulse=mesh(world,new T.RingGeometry(.986,1,60),new T.MeshBasicMaterial({color:0xffeaaa,transparent:true,depthWrite:false}));pulse.castShadow=false
+const roarClip=new Audio(files.roar)
+roarClip.preload='auto'
+function vocalize(power){
+ if(!sound||!unlocked)return
+ roarClip.currentTime=0
+ roarClip.volume=.54+.35*power
+ roarClip.playbackRate=1.09-.09*power
+ roarClip.play().catch(()=>{})
+}
 function meter(id,color){
  let svg=$(id);svg.setAttribute('viewBox','0 0 162 56')
  let waves=Array.from({length:6},(_,i)=>'<path d="M'+(11+i*23)+' 28l12 -8 12 15" stroke="'+color+'" stroke-width="8" fill="none"/>').join('')
@@ -122,6 +130,7 @@ function step(dt){
  for(let v of ['inv','roll','shout','fall','coyote'])p[v]=max(0,p[v]-dt)
  p.charge=min(1,p.charge+dt*.41);jump-=dt
  if(p.hold){
+  call=false
   let a=p.hold
   a.age+=dt
   if(!a.progress){
@@ -142,10 +151,9 @@ function step(dt){
  if(d&&!p.roll)p.face=d
  p.duck=down&&p.land>=0&&!d
  if(p.land>=0)p.coyote=.083
- if(call&&p.charge>.3&&!p.roll){
+ if(call&&p.charge>.3&&!p.roll&&!p.shout){
   let r=p.charge*5.65
-  pulse.position.set(p.x+p.face*.88,p.y+1,.38);p.shout=.5;p.charge=0
-  tone(126,26,.68,'sawtooth',.055);tone(83,22,.74,'triangle',.18)
+  vocalize(p.charge);p.shout=.84;p.charge=0
   for(let e of creatures)if(abs(e.o.position.x-p.x)<r&&abs(e.y-p.y)<1.87&&(e.o.position.x-p.x)*p.face>-.5)e.stun=3.2
  }
  call=false
@@ -214,8 +222,8 @@ function encounters(dt,old){
  if(p.y< -3){if(--lives<=0)panel('over');else reset(false);return}
  for(let i=checkpoint;i<flags.length;i++){
   const [x,y]=flags[i]
-  if(abs(p.x-X(x))<1.08&&abs(p.y+.85-y/36)<1.93){
-   checkpoint=i+1;tone(480,920,.29);dust.hit(X(x),y/36)
+  if(!p.hold&&abs(p.x+.09*p.face-X(x))<1.18&&abs(p.y+.83-y/36)<1.34){
+   checkpoint=i+1;tone(480,920,.29)
   }
  }
  if(p.land===41)p.arena=true
@@ -252,12 +260,11 @@ function animate(dt){
  hyena.visible=boss.state!=='done'&&Math.abs(cy-boss.y)<10
  if(hyena.visible)beast(boss,clock,dt)
  beastShade(boss.x,boss.y,41,1.15,boss.state!=='watch'&&boss.state!=='done')
- markers.forEach((o,i)=>{o.visible=checkpoint<=i;o.position.y=flags[i][1]/36+.046*sin(clock*3)})
+ markers.forEach((o,i)=>{o.material.map=i<checkpoint?maps.saved:maps.checkpoint})
  let floor=p.land
  for(let [id,[l,r,h]] of platforms.entries())if(p.x>=l&&p.x<=r&&h<=p.y+.01&&(floor<0||h>platforms[floor][2]))floor=id
  poseLion(p,clock,dt,floor)
  shadow(p.x,p.y,floor,size,!p.hold)
- pulse.visible=p.shout>0;pulse.scale.setScalar(.1+(.5-p.shout)*9);pulse.material.opacity=p.shout*.68
  $('#lives span').textContent=lives;health.forEach((e,i)=>e.style.opacity=i<hp?1:.13);energy.forEach((e,i)=>e.style.opacity=i<p.charge*6?1:.13)
  $('#banner').style.opacity=clamp((2.2-clock)*2)
 }
@@ -268,7 +275,7 @@ function unlock(){
  if(!unlocked){context=new AudioContext();unlocked=true;sync()}
 }
 function sync(){
- voice.muted=!sound||!unlocked
+ roarClip.muted=voice.muted=!sound||!unlocked
  for(let a of [theme,trail]){
   if(sound&&unlocked&&(a===theme?['title','menu','options','cards'].includes(mode):mode==='play'))a.play().catch(()=>{})
   else a.pause()
@@ -296,7 +303,7 @@ function switchTo(m){
  show('#actions',m==='menu');show('#credits',m==='menu')
  screen.style.backgroundImage='url('+files[title.visible?'sunrise':'vista']+')'
  if(m==='timon')screen.style.backgroundImage='none';if(title.visible)screen.style.backgroundPosition='center'
- voice.pause();sync()
+ voice.pause();roarClip.pause();sync()
  if(m==='timon'){voice.currentTime=0;if(unlocked)voice.play().catch(()=>{})}
  if(m==='cards')cards(0)
  if(m==='menu')select(0)
@@ -371,7 +378,7 @@ function tick(dt){
 ready.then(()=>{
  timon=meerkat(scene,group,oval,limb,curve,V);buildWorld();reset(true);switchTo('boot');loading=false
  let last=performance.now(),acc=0
- if(TEST)window.qa={creatures,get visible(){return actor.visible},advance(n){for(let i=0;i<n;i++)tick(1/120);draw(n/120)},setTime(t){time=t;draw(1/24)},run(steps,record=false){
+ if(TEST)window.qa={roarClip,markers,creatures,get visible(){return actor.visible},advance(n){for(let i=0;i<n;i++)tick(1/120);draw(n/120)},setTime(t){time=t;draw(1/24)},run(steps,record=false){
  let bot=driver(platforms,()=>({p,keys,boss,jump(){jump=.15},call(){call=true}})),log=[],last=-1
  window.batch=(size,render=true)=>{
  for(let i=0;i<size&&mode==='play';i++){

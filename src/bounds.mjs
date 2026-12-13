@@ -39,3 +39,12 @@ for(let [type,h] of [[0,.65],[1,.76],[2,.44]]){
  p.x=.2;p.y=0;p.w=0;assert.equal(impact(p,e,0),1)
 }
 console.log('Passed west limit, stair and wall stops, solid floors, two-sided grips, misses, pass-through and enemy bounds')
+import {den,fight} from './arena.js'
+const floor=platforms[41][2]
+for(const [dx,height,w,expected] of [[0,1.4,-5,1],[1.41,1.39,-7,1],[0,.5,-2,0],[0,1.4,4,0],[1.7,1.37,-9,0]]){
+ const b={...den(),state:'pant',x:0,y:floor}
+ const p={x:dx,y:floor+height,w}
+ fight(b,p,1/120,()=>assert.fail(),()=>{})
+ assert.equal(b.hits,expected)
+}
+console.log('Passed back, edge, low side contact, rising and missed hyena pounces')

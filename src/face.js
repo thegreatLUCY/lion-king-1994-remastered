@@ -59,15 +59,37 @@ export function face(head,tex){
   g.setIndex(index);g.computeVertexNormals()
   let o=new T.Mesh(g,faceMat);head.add(o);return o
  }
- mesh(skull)
+ // Split the muzzle at the lip. Rotate the lower jaw around a hinge
+ // behind the cheek, with the palate fixed to the upper muzzle.
+ mesh(skull.slice(0,10))
+ const jaw=new T.Group(),mouth=new T.Group()
+ head.add(jaw,mouth)
+ jaw.position.set(0,-23/130,.026)
+ const chin=mesh(skull.slice(9))
+ jaw.add(chin);chin.position.copy(jaw.position).multiplyScalar(-1)
+ const tongue=new T.Group();jaw.add(tongue)
+ function part(parent,color,x,y,z,w,h,d){
+  const o=new T.Mesh(new T.SphereGeometry(1,18,12),new T.MeshStandardMaterial({color,transparent:true,roughness:.69}))
+  o.position.set(x,y,z);o.scale.set(w,h,d);parent.add(o);return o
+ }
+ part(mouth,0x361219,0,-.18,.145,.154,.021,.147)
+ part(mouth,0x301118,0,-.22,.073,.13,.09,.068)
+ part(tongue,0x471922,0,.002,.12,.14,.018,.131)
+ part(tongue,0xca6769,0,.024,.146,.089,.023,.106)
+ for(const side of [-1,1]){
+  part(mouth,0xffedc9,.103*side,-.199,.215,.014,.037,.015)
+  part(tongue,0xffedc9,.093*side,.029,.192,.012,.024,.012)
+ }
  for(let s of [-1,1]){
   const ear=mesh([[32,1,0,1],[34,7,0,2],[39,11,0,4],[45,12.7,0,5],[53,11,0,5],[60,9,0,4],[67,3,0,2]],s)
   ear.geometry.translate(0,-.14,0)
   ear.position.set(s*.225,.14,-.047);ears.push(ear)
  }
- return (t,yaw,pitch,roll)=>{
+ return (t,yaw,pitch,roll,open=0)=>{
+  jaw.rotation.x=.83*open
+  mouth.visible=tongue.visible=open>.035
   head.rotation.order='ZXY';head.rotation.set(-pitch,yaw,roll)
-  faceMat.uniforms.blink.value=Math.pow(Math.max(0,Math.cos(t*1.98)),200)
-  ears.forEach((e,i)=>e.rotation.set(0,-yaw*.53,(i?1:-1)*(-.21+.21*Math.sin(12*t+i)*Math.max(0,Math.sin(2.7*t))**14)))
+  faceMat.uniforms.blink.value=Math.max(.65*open,Math.pow(Math.max(0,Math.cos(t*1.98)),200))
+  ears.forEach((e,i)=>e.rotation.set(0,-yaw*.53,(i?1:-1)*(-.21-.39*open+.21*Math.sin(12*t+i)*Math.max(0,Math.sin(2.7*t))**14)))
  }
 }

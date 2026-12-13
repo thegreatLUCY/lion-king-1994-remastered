@@ -1,3 +1,4 @@
+import {bodySpan} from './collision.js'
 // Tongue coordinates are shared by the contact segment and its rendered tip.
 export const mouth=.752,lipHeight=.516
 export function resetTongue(e){
@@ -18,6 +19,7 @@ export function strike(e,p,dt){
  e.length=1.57*Math.max(0,Math.min(1,(t-.125)/.075,(.39-t)/.13))
  if(t>=.39){e.strike=0;e.recovery=.88}
  if(!e.length||p.inv||p.hold||p.roll)return false
- const along=delta*e.aim,tipY=e.o.position.y+lipHeight
- return along+.48>=mouth&&along-.52<=mouth+e.length&&p.y+.05<tipY+.045&&p.y+(p.duck?.7:1.38)>tipY-.045
+ const [l,r]=bodySpan(p),tipY=e.o.position.y+lipHeight
+ const start=x+mouth*e.aim,end=start+e.length*e.aim
+ return r>=Math.min(start,end)-.05&&l<=Math.max(start,end)+.05&&p.y+.05<tipY+.045&&p.y+(p.duck?.7:1.38)>tipY-.045
 }
