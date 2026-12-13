@@ -23,7 +23,7 @@ assert.equal(mode,'complete')
 assert.equal(boss.hits,2)
 assert.equal(lives,3)
 for(const [i,id] of [26,40].entries()){
- reset(true);keys={};jump=0
+ reset(true);mode="play";clock=3;keys={};jump=0
  Object.assign(p,{land:id,x:X(flags[i][0]),y:platforms[id][2]})
  step(1/120);assert.equal(checkpoint,i+1)
  p.y=-5;p.land=-1;step(1/120)
